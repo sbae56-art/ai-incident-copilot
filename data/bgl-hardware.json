@@ -1,0 +1,125 @@
+{
+    "scenario": "bgl-hardware",
+    "feature1_triage": {
+        "Triage Results": {
+            "Affected Service": "Supercomputer Kernel/Node (BGL)",
+            "Severity Level": "P2 (High)",
+            "User Impact": "Degraded Performance/Errors",
+            "Primary Category": "Hardware_Error",
+            "Detected Categories": {
+                "Hardware_Error": 0.8
+            },
+            "Confidence Score": 0.8,
+            "Persistence": {
+                "duration": 0,
+                "count": 1,
+                "state": "Transient"
+            },
+            "Compound Scenario": null
+        },
+        "Context Metadata": {
+            "Log Template": "RAS KERNEL FATAL: Correctable ECC memory error threshold exceeded on Node R12-M1",
+            "Template ID": "60409f302a7a",
+            "Identifiers": {
+                "component": "RAS KERNEL"
+            },
+            "Standard ISO Time": "2026-04-18T22:45:00"
+        }
+    },
+    "feature2_rca": {
+        "root_cause_analysis": {
+            "top_hypotheses": [
+                {
+                    "hypothesis": "Infrastructure Gray Failure (Node Slowdown)",
+                    "total_confidence": 0.1,
+                    "breakdown": {
+                        "Log Quality": 0.0,
+                        "Time-Decay Deploy": 0.0,
+                        "Metric Anomaly": 0.0,
+                        "evidence_ids": [],
+                        "Causality Boost": 0.1
+                    },
+                    "id": "H_HW_2",
+                    "description": "Partial failure where a node is alive but performing extremely slowly due to I/O bottlenecks.",
+                    "verification_steps": [
+                        "Verify log correlation."
+                    ],
+                    "recovery_workflow": {
+                        "trigger_id": "DRAIN_NODE",
+                        "approval_required": true,
+                        "safety_level": "High (Manual Approval)",
+                        "action_description": "Execute Infrastructure Gray Failure (Node Slowdown) automated recovery SOP."
+                    }
+                }
+            ],
+            "hitl_status": "Awaiting Approval",
+            "analyzed_at": "2026-04-19T02:25:50.286Z",
+            "reasoning_context": "Ranked 1: 'Infrastructure Gray Failure (Node Slowdown)' (10% conf). Reasoning: Found Prioritized as Infrastructure Layer issue."
+        }
+    },
+    "feature3_evidence": [
+        {
+            "evidence_id": "METRIC-HARDWARE_MEMORY_ECC_ERRORS",
+            "category": "SUPPORT",
+            "signal_name": "hardware.memory.ecc_errors",
+            "content": "Hardware Memory Ecc Errors exceeded configured limit (25/10)",
+            "observed_at": "22:45:00",
+            "delta_ratio": 1.0,
+            "baseline_desc": "24h trailing avg",
+            "policy_desc": "Hardware Health Policy",
+            "drilldown_url": "grafana://metrics?query=hardware.memory.ecc_errors&orgId=1&from=now-1h",
+            "aggregation_info": {},
+            "weakens_hypothesis": null
+        },
+        {
+            "evidence_id": "METRIC-CPU_TEMP",
+            "category": "WEAKEN",
+            "signal_name": "cpu.temp",
+            "content": "Cpu Temp remained near baseline (1.2x)",
+            "observed_at": "22:45:00",
+            "delta_ratio": 1.2,
+            "baseline_desc": "24h trailing avg",
+            "policy_desc": "High temp warning",
+            "drilldown_url": "grafana://metrics?query=cpu.temp&orgId=1&from=now-1h",
+            "aggregation_info": {},
+            "weakens_hypothesis": "Resource-based hypotheses (normal cpu)"
+        },
+        {
+            "evidence_id": "LOG-60409f302a7a",
+            "category": "SUPPORT",
+            "signal_name": "error_log",
+            "content": "Service connection failure: '...'",
+            "observed_at": "22:45:00",
+            "delta_ratio": 1.0,
+            "baseline_desc": "N/A",
+            "policy_desc": "Error signal threshold monitoring",
+            "drilldown_url": "kibana://logs/viewer?template_id=60409f302a7a&time=now-15m",
+            "aggregation_info": {
+                "count": 1,
+                "first_seen": "22:45:00",
+                "impact_service": "Supercomputer Kernel/Node (BGL)"
+            },
+            "weakens_hypothesis": null
+        }
+    ],
+    "feature4_action_plan": {
+        "plan": {
+            "status": "NO_ACTION_MAPPED",
+            "message": "No runbook found for DRAIN_NODE"
+        },
+        "safety_evaluation": {
+            "decision": "APPROVAL REQUIRED (Expert Panel)",
+            "approval_level": "L2/L3 Senior Engineer",
+            "approval_required": true,
+            "risk_level": "High",
+            "slack_payload": {
+                "decision": "APPROVAL REQUIRED (Expert Panel)",
+                "action": "No Action Proposed"
+            }
+        }
+    },
+    "feature5_summary": {
+        "sre_markdown": "# \ud83d\udee0\ufe0f SRE Technical Briefing (Causal Audit)\n**Incident**: 60409f302a7a | **Analyzed At**: 2026-04-19T02:25:50.286Z\n\n## \ud83d\udcca Hypothesis Ranking\n**Separation**: 100 points \u2014 Clear (Leading candidate is well-separated)\n1. **Infrastructure Gray Failure (Node Slowdown)** \u2014 Low (Score: 10/100) \u2190 Leading\n\n## \ud83c\udfaf Core Supportive Evidence\n[22:45:00] **Hardware Memory Ecc Errors exceeded configured limit (25/10)**\n   - *Baseline*: 24h trailing avg | *Drilldown*: [METRIC-HARDWARE_MEMORY_ECC_ERRORS](grafana://metrics?query=hardware.memory.ecc_errors&orgId=1&from=now-1h)\n[22:45:00] **Service connection failure: '...'**\n   - *Baseline*: N/A | *Drilldown*: [LOG-60409f302a7a](kibana://logs/viewer?template_id=60409f302a7a&time=now-15m)\n\n## \u2696\ufe0f Conflicting / Weakening Signals\n[22:45:00] **Cpu Temp remained near baseline (1.2x)**\n   - *Impact*: Weakens **Resource-based hypotheses (normal cpu)**\n   - *Baseline*: 24h trailing avg | *Drilldown*: [METRIC-CPU_TEMP](grafana://metrics?query=cpu.temp&orgId=1&from=now-1h)\n\n## \u26a1 Recovery Plan & Guardrails\n- **Recovery Trigger**: `DRAIN_NODE`\n- **Approval Required**: True\n\n> [!CAUTION]\n> **GUARDRAIL ALERT**: Auto-remediation BLOCKED due to 1 weakening signal(s).\n\n\n## \ud83e\udde0 Proposed Postmortem Action Items (Draft)\n- [ ] Conduct deep-dive log analysis\n- [ ] Review service instrumentation\n- [ ] Update SRE runbook\n\n---\n*Decision Support Layer (v3.1 - Causal Audit)*\n",
+        "executive_markdown": "# Incident Executive Summary\n**Status**: \ud83d\udd34 Awaiting Approval\n**Priority**: P2 (High)\n\n## Impact Profile\n- **Service**: Supercomputer Kernel/Node (BGL)\n- **User Experience**: Degraded Performance/Errors\n- **Confirmed At**: 2026-04-19T02:25:50.286Z\n- **Estimated Revenue Impact**: $1,000 (Estimated for 20m outage)\n\n## Timeline & Communication\n- **Estimated Recovery (MTTR)**: ~20 mins\n- **Next Status Update**: 02:55:50 UTC (Expected in 30m)\n\n## Resolution Summary\n- **Leading Hypothesis**: Infrastructure Gray Failure (Node Slowdown)\n- **Action**: Recovery trigger `DRAIN_NODE` is **Awaiting Approval**.\n"
+    }
+}

@@ -1,0 +1,14 @@
+{
+  "action_id": "SWITCH_STANDBY_API",
+  "title": "Failover to Standby Upstream API",
+  "target": "gateway/Unknown System-egress",
+  "command": "vault kv get secret/api/standby | terraform apply -var 'active_api=standby'",
+  "undo_command": "terraform apply -var 'active_api=primary'",
+  "blast_radius": "Large",
+  "reversibility": "Partial",
+  "risk_score": 75,
+  "parameters": {
+    "service": "Unknown System",
+    "prev_rev": "PREV_STABLE_01"
+  }
+}

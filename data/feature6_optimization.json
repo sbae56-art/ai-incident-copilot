@@ -1,0 +1,12 @@
+{
+  "target_location": "UnknownSystemHandler.java",
+  "issue_type": "Generic Inefficiency",
+  "description": "Code requires optimization.",
+  "refactoring_suggestion": "// Refactor following best practices for performance.",
+  "performance_delta": {
+    "metric": "Execution Efficiency",
+    "current": "Low",
+    "estimated": "High",
+    "impact": "Significant"
+  }
+}
